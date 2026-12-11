@@ -40,10 +40,11 @@ def show_menu():
     print("3. 완료")
     print("4. 삭제")
     print("5. 종료")
+    print("6. 검색")
 
 
-def show_todos(todos):
-    """할 일 목록을 표로 보여 줍니다."""
+def show_todos(todos, keyword=""):
+    """할 일 목록을 표로 보여 줍니다. 검색어(keyword)를 주면 제목에 검색어가 있는 것만 보여 줍니다."""
     # 목록이 비어 있으면 안내만 하고 끝냅니다.
     if not todos:
         print("할 일이 없습니다.")
@@ -57,6 +58,12 @@ def show_todos(todos):
 
     # enumerate는 목록을 하나씩 꺼내면서 번호도 같이 붙여 줍니다. (1번부터 시작)
     for number, todo in enumerate(todos, start=1):
+        # 제목에 검색어가 없으면 건너뜁니다. 검색어가 빈 글자면 모두 보여 줍니다.
+        # lower()로 둘 다 소문자로 바꿔서 영어 대소문자를 구분하지 않습니다.
+        # 건너뛰어도 번호는 원래 목록의 번호 그대로입니다.
+        if keyword.lower() not in todo["title"].lower():
+            continue
+
         # 완료한 일의 상태는 초록색으로 표시합니다.
         if todo["done"]:
             status = Text("완료", style="green")
@@ -66,6 +73,11 @@ def show_todos(todos):
         # rich는 [red] 같은 글자를 색 명령으로 읽습니다.
         # Text로 감싸면 제목에 대괄호가 있어도 적은 그대로 보입니다.
         table.add_row(str(number), status, Text(todo["title"]))
+
+    # 표에 한 줄도 없으면 검색어와 맞는 할 일이 없다는 뜻입니다.
+    if table.row_count == 0:
+        print(f"'{keyword}'이(가) 들어간 할 일이 없습니다.")
+        return
 
     console.print(table)
 
@@ -132,6 +144,17 @@ def delete_todo(todos):
     print(f"'{removed['title']}'을(를) 삭제했습니다.")
 
 
+def search_todos(todos):
+    """검색어를 입력받아 제목에 검색어가 들어간 할 일만 보여 줍니다."""
+    keyword = input("검색어: ").strip()
+
+    if not keyword:
+        print("검색어를 입력해 주세요.")
+        return
+
+    show_todos(todos, keyword)
+
+
 def main():
     # 저장해 둔 할 일을 불러옵니다. 파일이 없으면 빈 목록으로 시작합니다.
     todos = load_todos()
@@ -152,8 +175,10 @@ def main():
         elif choice == "5":
             print("프로그램을 종료합니다.")
             break  # 반복을 멈춥니다.
+        elif choice == "6":
+            search_todos(todos)
         else:
-            print("1부터 5까지의 번호를 입력해 주세요.")
+            print("1부터 6까지의 번호를 입력해 주세요.")
 
 
 # 이 파일을 직접 실행했을 때만 main()을 시작합니다.
